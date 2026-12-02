@@ -1,4 +1,4 @@
-# Firefly-supported GCP Terraform resource types (102) - source: Google Cloud Provider (Confluence SEKH)
+# Firefly-supported GCP Terraform resource types (109) - source: Google Cloud Provider (Confluence SEKH)
 google_apigee_api
 google_apigee_api_deployment
 google_apigee_api_product
@@ -77,8 +77,15 @@ google_filestore_backup
 google_filestore_instance
 google_filestore_snapshot
 google_folder_organization_policy
+google_healthcare_consent_store
+google_healthcare_dicom_store
+google_healthcare_fhir_store
+google_healthcare_hl7_v2_store
 google_iam_workload_identity_pool
 google_logging_project_sink
+google_monitoring_alert_policy
+google_monitoring_dashboard
+google_monitoring_notification_channel
 google_organization_policy
 google_project
 google_project_iam_custom_role
