@@ -1,7 +1,8 @@
 # Provider Asset Support
 
 Reference material and tooling for **which cloud resource types Firefly supports**,
-and for **estimating how many supported assets** you have in your cloud. The
+and for **estimating how many supported assets** you have in your cloud or
+Microsoft 365 tenant. The
 supported-type lists are generated from Firefly's provider documentation and
 refreshed every two weeks.
 
@@ -16,7 +17,9 @@ provider-asset-support/
 ├── scripts/                      Read-only asset-count scripts you run in your own cloud
 │   ├── firefly_aws_asset_count.sh
 │   ├── firefly_azure_asset_count.sh
-│   └── firefly_gcp_asset_count.sh
+│   ├── firefly_gcp_asset_count.sh
+│   └── firefly_m365_asset_count.ps1   Microsoft 365: Teams, Exchange Online, Entra ID (PowerShell)
+├── tests/m365/                   Offline unit test + Firefly-inventory comparison for the M365 script
 ├── supported-types/              Machine-readable supported-type lists (auto-synced)
 │   ├── aws.txt   ├── azure.txt   └── gcp.txt
 └── monitor/                      Automation that keeps the above in sync
@@ -64,7 +67,22 @@ Cloud Function IAM policies (`gcloud asset search-all-iam-policies`, covered by
 location. Per project it also reads bucket ACL entries, HMAC keys, Cloud SQL databases
 and (when `asset list` is not permitted) workload identity pools from their own APIs.
 
-Every script prints how many of the supported types it can count. Types counted from
+The Microsoft 365 script (PowerShell) counts the 89 Microsoft 365 types Firefly
+supports: Microsoft Teams (29, provider `teams`), Exchange Online (20, `exo`) and
+Entra ID (40, `azuread`). It makes the same read calls Firefly makes when it scans a
+tenant: one `Get-*` cmdlet per Teams and Exchange Online type, and Microsoft Graph
+v1.0 for Entra ID, including the links Firefly records as their own assets (group
+members, application owners, directory role members, application and service
+principal secrets and certificates, app role assignments, directly assigned
+licenses). Each service runs in its own PowerShell process, because the Microsoft
+modules cannot share one session. Built-in policies are counted too (`Global`,
+`Tag:Default`, ...), since Firefly inventories them. Types Firefly cannot import
+today are shown but left out of the total, and the Defender for Office 365 types
+(Safe Links, Safe Attachments) count as 0 in tenants without that license. It signs in
+interactively by default (a device code for Teams on macOS/Linux), or app-only with a
+certificate or client secret; the script header lists the permissions for each.
+
+Every Bash script prints how many of the supported types it can count. Types counted from
 the inventory service are in the script's `MAP`, types counted by a direct API call in
 `API_COUNTED` (a type can be in both: the API count wins and the inventory service is
 the fallback), types recorded under another type's row in `COUNTED_AS_OTHER`, and the
@@ -76,6 +94,7 @@ least one of these.
 | AWS   | Service Describe/List APIs, AWS Config as fallback | `aws` v2, `jq`; `ReadOnlyAccess` managed policy | one account, all or chosen regions (or `-a` Config aggregator) |
 | Azure | Azure Resource Graph + ARM GETs (batched) | `az` (logged in), `jq`, `curl`; `Reader` role | subscriptions or a management group |
 | GCP   | Cloud Asset Inventory + per-project APIs  | `gcloud`; `cloudasset.googleapis.com` enabled; `roles/cloudasset.viewer` + `roles/viewer` | project / folder / organization |
+| Microsoft 365 | Teams and Exchange Online PowerShell, Microsoft Graph | PowerShell 7+ (or 5.1); `MicrosoftTeams`, `ExchangeOnlineManagement`, `Microsoft.Graph.Authentication` (offered for install); Global Reader | one tenant |
 
 ```bash
 # AWS  – all enabled regions in the current account (-p PROFILE, -r "REGIONS", -j PARALLEL)
@@ -88,7 +107,22 @@ least one of these.
 ./scripts/firefly_gcp_asset_count.sh -p my-project
 ```
 
-Each script supports `-h` for full usage.
+```powershell
+# Microsoft 365 – Teams, Exchange Online and Entra ID (or -Services Entra; -ShowItems lists every object)
+./scripts/firefly_m365_asset_count.ps1
+# Windows, if the downloaded file is blocked by the execution policy:
+pwsh -ExecutionPolicy Bypass -File .\scripts\firefly_m365_asset_count.ps1
+```
+
+Each Bash script supports `-h` for full usage; for the PowerShell script run
+`Get-Help ./scripts/firefly_m365_asset_count.ps1 -Detailed`.
+
+### Script version (Microsoft 365)
+
+The M365 script has a release version. It prints it at the top of every run, writes it
+to the CSV's `ToolVersion` column, and `-Version` prints it alone, so a shared result
+shows which release produced it. Bump `$ScriptVersion` and the version history in the
+script header with every change to what it counts.
 
 ## How maintenance works
 
@@ -121,7 +155,10 @@ The supported-type lists grow as Firefly increases coverage. A GitHub Action
   large removal is real, re-run it from the Actions tab with **allow_shrink**.
 
 Note: the asset-count scripts do **not** read `supported-types/*.txt`; their `MAP` is the
-list of what they count. The `.txt` lists feed the PDFs and the PR report.
+list of what they count. The sync job covers the AWS, Azure and GCP scripts only; the
+Microsoft 365 script's type lists are maintained by hand, and
+`tests/m365/compare_with_firefly.py` checks its output against a connected tenant's
+Firefly inventory, asset by asset. The `.txt` lists feed the PDFs and the PR report.
 
 ### Setup (one-time)
 
