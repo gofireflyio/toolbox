@@ -62,6 +62,12 @@ done
 
 command -v gcloud >/dev/null || { echo "ERROR: gcloud CLI not found"; exit 1; }
 
+# When an API is disabled, gcloud asks whether to enable it. The question goes
+# to stderr, which is captured below, so the script would wait forever on a
+# prompt nobody can see. With prompts off, gcloud fails at once instead and
+# never enables anything.
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1
+
 if [[ -z "$SCOPE" ]]; then
   DEFAULT_PROJECT=$(gcloud config get-value project 2>/dev/null)
   if [[ -z "$DEFAULT_PROJECT" || "$DEFAULT_PROJECT" == "(unset)" ]]; then
