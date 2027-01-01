@@ -125,10 +125,17 @@ MAP_KEYS=(
   "dns.googleapis.com/ResourceRecordSet"
   "file.googleapis.com/Backup"
   "file.googleapis.com/Instance"
+  "healthcare.googleapis.com/ConsentStore"
+  "healthcare.googleapis.com/DicomStore"
+  "healthcare.googleapis.com/FhirStore"
+  "healthcare.googleapis.com/Hl7V2Store"
   "iam.googleapis.com/ServiceAccount"
   "iam.googleapis.com/Role"
   "iam.googleapis.com/WorkloadIdentityPool"
   "logging.googleapis.com/LogSink"
+  "monitoring.googleapis.com/AlertPolicy"
+  "monitoring.googleapis.com/Dashboard"
+  "monitoring.googleapis.com/NotificationChannel"
   "pubsub.googleapis.com/Schema"
   "pubsub.googleapis.com/Subscription"
   "pubsub.googleapis.com/Topic"
@@ -210,10 +217,17 @@ MAP_VALS=(
   "google_dns_record_set"
   "google_filestore_backup"
   "google_filestore_instance"
+  "google_healthcare_consent_store"
+  "google_healthcare_dicom_store"
+  "google_healthcare_fhir_store"
+  "google_healthcare_hl7_v2_store"
   "google_service_account"
   "google_project_iam_custom_role"
   "google_iam_workload_identity_pool"
   "google_logging_project_sink"
+  "google_monitoring_alert_policy"
+  "google_monitoring_dashboard"
+  "google_monitoring_notification_channel"
   "google_pubsub_schema"
   "google_pubsub_subscription"
   "google_pubsub_topic"
@@ -323,7 +337,7 @@ esac
 # Asset types that the search API may not return ("not available in the
 # analysis APIs"), so they are also listed directly. Where a type comes back
 # from both calls the larger count is kept, so nothing is counted twice.
-LIST_TYPES="cloudresourcemanager.googleapis.com/Project,container.googleapis.com/NodePool,dns.googleapis.com/ResourceRecordSet,apigee.googleapis.com/Environment,apigee.googleapis.com/ApiProxy,iam.googleapis.com/WorkloadIdentityPool,file.googleapis.com/Snapshot,orgpolicy.googleapis.com/Policy"
+LIST_TYPES="cloudresourcemanager.googleapis.com/Project,container.googleapis.com/NodePool,dns.googleapis.com/ResourceRecordSet,apigee.googleapis.com/Environment,apigee.googleapis.com/ApiProxy,iam.googleapis.com/WorkloadIdentityPool,file.googleapis.com/Snapshot,monitoring.googleapis.com/Dashboard,orgpolicy.googleapis.com/Policy"
 
 
 # 1) Resource search: one line per resource -> "assetType<TAB>location".
