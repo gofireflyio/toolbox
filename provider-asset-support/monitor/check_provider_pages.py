@@ -80,15 +80,19 @@ def _auth_header():
 
 def fetch_page(page_id):
     """Return (version:int, resource_types:set[str]) for a Confluence page."""
-    url = f"{BASE_URL}/wiki/rest/api/content/{page_id}?expand=body.storage,version"
+    url = f"{BASE_URL}/wiki/api/v2/pages/{page_id}?body-format=storage"
     req = urllib.request.Request(url, headers={
         "Authorization": _auth_header(), "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.load(resp)
     except urllib.error.HTTPError as e:
-        sys.exit(f"ERROR: Confluence returned HTTP {e.code} for page {page_id}. "
-                 f"Check the API token and read access to space SEKH.")
+        # v2 answers 404, not 403, when the account cannot see the page.
+        hint = (" Check the API token and read access to space SEKH."
+                if e.code in (401, 403, 404) else "")
+        detail = " ".join(e.read().decode("utf-8", "replace").split())[:300]
+        sys.exit(f"ERROR: Confluence returned HTTP {e.code} for page {page_id}.{hint}"
+                 + (f" Response: {detail}" if detail else ""))
     except urllib.error.URLError as e:
         sys.exit(f"ERROR: could not reach Confluence ({e.reason}).")
     version = int(data.get("version", {}).get("number", 0))
